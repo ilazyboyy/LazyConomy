@@ -1,0 +1,47 @@
+/help
+/lazycon
+/gamemode survival
+/gamemode creative
+/locate structure minecraft:village_plains
+/tp @s -160 ~ -464
+/lazy
+/lazycon
+/lazycon makebanker
+/lazycon
+/lazycon debugpoi
+/lazycon makebanker
+/lazycon makelibrarian
+/lazycon makebanker
+/lazycon makelibrarian
+/lazycon help
+/lazycon
+/lazycon banker
+/lazycon testnatural
+/time set day
+/lazycon makebanker
+/lazycon makelibrarian
+/lazycon spawnbanker
+/time set day
+/lazycon
+/help
+/shop
+/lazycon shop
+/time set day
+/gamerule doDaylightCycle false
+/gamemode survival
+/shop
+/shop info
+/gamemode creative
+/gamemode survival
+/give @a minecraft:oak_sign
+/give @a minecraft:oak_sign 64
+/gamemode creative
+/gamemode survival
+/gamemode creative
+/lazycon
+/lazycon spawndeeptrader
+/dddd
+/lazycon spawndeeptrader
+/locate biome minecraft:deep_dark
+/tp @s -2683 0 -2296
+/lazycon spawndeeptrader

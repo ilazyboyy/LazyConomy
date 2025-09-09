@@ -1,0 +1,224 @@
+package com.lazyconomy.block.entity;
+
+import com.lazyconomy.item.ModItems;
+import com.lazyconomy.screen.ShopChestScreenHandler;
+import com.lazyconomy.block.ModBlocks;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.inventory.Inventories;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.screen.NamedScreenHandlerFactory;
+import net.minecraft.screen.ScreenHandler;
+import net.minecraft.text.Text;
+import net.minecraft.util.collection.DefaultedList;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
+
+public class ShopChestBlockEntity extends BlockEntity implements NamedScreenHandlerFactory, ImplementedInventory {
+    
+    private final DefaultedList<ItemStack> inventory = DefaultedList.ofSize(27, ItemStack.EMPTY);
+    
+    // Shop settings
+    private ItemStack sellItem = ItemStack.EMPTY;     // What the shop is selling
+    private int sellAmount = 1;                        // How many of the item per trade
+    private int coinPrice = 1;                         // Price in Ancient Coins
+    private UUID ownerId = null;                       // Who owns this shop
+    private String ownerName = "Unknown";              // Owner's display name
+    private int stock = 0;                             // How many items are in stock
+    private int coinBalance = 0;                       // Coins earned from sales
+    
+    public ShopChestBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlocks.SHOP_CHEST_BLOCK_ENTITY, pos, state);
+    }
+    
+    @Override
+    public DefaultedList<ItemStack> getItems() {
+        return inventory;
+    }
+    
+    @Override
+    public Text getDisplayName() {
+        return Text.literal("Shop Chest - " + ownerName);
+    }
+    
+    @Nullable
+    @Override
+    public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
+        return new ShopChestScreenHandler(syncId, playerInventory, this);
+    }
+    
+    public static void tick(World world, BlockPos pos, BlockState state, ShopChestBlockEntity blockEntity) {
+        // Update stock count based on inventory contents
+        blockEntity.updateStock();
+    }
+    
+    private void updateStock() {
+        if (sellItem.isEmpty()) {
+            stock = 0;
+            return;
+        }
+        
+        int totalCount = 0;
+        for (ItemStack stack : inventory) {
+            if (ItemStack.areItemsEqual(stack, sellItem)) {
+                totalCount += stack.getCount();
+            }
+        }
+        stock = totalCount;
+    }
+    
+    public boolean attemptPurchase(PlayerEntity buyer) {
+        if (sellItem.isEmpty() || stock < sellAmount || buyer.getUuid().equals(ownerId)) {
+            return false;
+        }
+        
+        // Check if buyer has enough coins
+        int buyerCoins = countCoinsInInventory(buyer.getInventory());
+        if (buyerCoins < coinPrice) {
+            return false;
+        }
+        
+        // Try to remove the items from shop inventory
+        ItemStack itemsToSell = sellItem.copyWithCount(sellAmount);
+        if (!removeItems(itemsToSell)) {
+            return false;
+        }
+        
+        // Remove coins from buyer
+        removeCoinsFromInventory(buyer.getInventory(), coinPrice);
+        
+        // Give items to buyer
+        if (!buyer.getInventory().insertStack(itemsToSell)) {
+            // If can't fit in inventory, drop at player's feet
+            buyer.dropItem(itemsToSell, false);
+        }
+        
+        // Add coins to shop balance
+        coinBalance += coinPrice;
+        markDirty();
+        
+        return true;
+    }
+    
+    private int countCoinsInInventory(PlayerInventory inventory) {
+        int count = 0;
+        for (int i = 0; i < inventory.size(); i++) {
+            ItemStack stack = inventory.getStack(i);
+            if (stack.getItem() == ModItems.ANCIENT_COIN) {
+                count += stack.getCount();
+            }
+        }
+        return count;
+    }
+    
+    private void removeCoinsFromInventory(PlayerInventory inventory, int amount) {
+        int remaining = amount;
+        for (int i = 0; i < inventory.size() && remaining > 0; i++) {
+            ItemStack stack = inventory.getStack(i);
+            if (stack.getItem() == ModItems.ANCIENT_COIN) {
+                int toRemove = Math.min(remaining, stack.getCount());
+                stack.decrement(toRemove);
+                remaining -= toRemove;
+            }
+        }
+    }
+    
+    private boolean removeItems(ItemStack itemsToRemove) {
+        int remaining = itemsToRemove.getCount();
+        for (int i = 0; i < inventory.size() && remaining > 0; i++) {
+            ItemStack stack = inventory.get(i);
+            if (ItemStack.areItemsEqual(stack, itemsToRemove)) {
+                int toRemove = Math.min(remaining, stack.getCount());
+                stack.decrement(toRemove);
+                remaining -= toRemove;
+            }
+        }
+        return remaining == 0;
+    }
+    
+    public void dropContents(World world, BlockPos pos) {
+        for (ItemStack stack : inventory) {
+            if (!stack.isEmpty()) {
+                net.minecraft.entity.ItemEntity itemEntity = new net.minecraft.entity.ItemEntity(world, pos.getX(), pos.getY(), pos.getZ(), stack);
+                world.spawnEntity(itemEntity);
+            }
+        }
+        
+        // Also drop any accumulated coins
+        if (coinBalance > 0) {
+            ItemStack coins = new ItemStack(ModItems.ANCIENT_COIN, coinBalance);
+            net.minecraft.entity.ItemEntity coinEntity = new net.minecraft.entity.ItemEntity(world, pos.getX(), pos.getY(), pos.getZ(), coins);
+            world.spawnEntity(coinEntity);
+        }
+    }
+    
+    // Getters and setters for shop configuration
+    public ItemStack getSellItem() { return sellItem; }
+    public void setSellItem(ItemStack sellItem) { this.sellItem = sellItem; markDirty(); }
+    
+    public int getSellAmount() { return sellAmount; }
+    public void setSellAmount(int sellAmount) { this.sellAmount = Math.max(1, sellAmount); markDirty(); }
+    
+    public int getCoinPrice() { return coinPrice; }
+    public void setCoinPrice(int coinPrice) { this.coinPrice = Math.max(1, coinPrice); markDirty(); }
+    
+    public UUID getOwnerId() { return ownerId; }
+    public void setOwner(PlayerEntity owner) { 
+        this.ownerId = owner.getUuid(); 
+        this.ownerName = owner.getGameProfile().getName();
+        markDirty();
+    }
+    
+    public String getOwnerName() { return ownerName; }
+    public int getStock() { return stock; }
+    public int getCoinBalance() { return coinBalance; }
+    
+    public boolean isOwner(PlayerEntity player) {
+        return player.getUuid().equals(ownerId);
+    }
+    
+    public void withdrawCoins(int amount) {
+        int toWithdraw = Math.min(amount, coinBalance);
+        coinBalance -= toWithdraw;
+        markDirty();
+    }
+    
+    @Override
+    public void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
+        super.writeNbt(nbt, registryLookup);
+        Inventories.writeNbt(nbt, inventory, registryLookup);
+        
+        nbt.put("SellItem", sellItem.encodeAllowEmpty(registryLookup));
+        nbt.putInt("SellAmount", sellAmount);
+        nbt.putInt("CoinPrice", coinPrice);
+        if (ownerId != null) {
+            nbt.putUuid("OwnerId", ownerId);
+        }
+        nbt.putString("OwnerName", ownerName);
+        nbt.putInt("Stock", stock);
+        nbt.putInt("CoinBalance", coinBalance);
+    }
+    
+    @Override
+    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
+        super.readNbt(nbt, registryLookup);
+        Inventories.readNbt(nbt, inventory, registryLookup);
+        
+        sellItem = ItemStack.fromNbtOrEmpty(registryLookup, nbt.getCompound("SellItem"));
+        sellAmount = nbt.getInt("SellAmount");
+        coinPrice = nbt.getInt("CoinPrice");
+        if (nbt.contains("OwnerId")) {
+            ownerId = nbt.getUuid("OwnerId");
+        }
+        ownerName = nbt.getString("OwnerName");
+        stock = nbt.getInt("Stock");
+        coinBalance = nbt.getInt("CoinBalance");
+    }
+}

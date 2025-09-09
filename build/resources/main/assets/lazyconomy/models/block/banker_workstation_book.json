@@ -1,0 +1,13 @@
+{
+  "parent": "block/lectern",
+  "textures": {
+    "bottom": "lazyconomy:block/banker_workstation_bottom",
+    "top": "lazyconomy:block/banker_workstation_top",
+    "front": "lazyconomy:block/banker_workstation_front",
+    "sides": "lazyconomy:block/banker_workstation_side",
+    "side": "lazyconomy:block/banker_workstation_side",
+    "base": "lazyconomy:block/banker_workstation_bottom",
+    "book": "lazyconomy:block/banker_workstation_book",
+    "particle": "lazyconomy:block/banker_workstation_front"
+  }
+}

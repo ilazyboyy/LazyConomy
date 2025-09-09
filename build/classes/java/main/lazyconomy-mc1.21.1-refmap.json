@@ -1,0 +1,16 @@
+{
+  "mappings": {
+    "com/lazyconomy/mixin/TradeOffersMixin": {
+      "fillRecipes": "Lnet/minecraft/class_1646;method_7237()V",
+      "reinitializeBrain": "Lnet/minecraft/class_1646;method_19179(Lnet/minecraft/class_3218;)V"
+    }
+  },
+  "data": {
+    "named:intermediary": {
+      "com/lazyconomy/mixin/TradeOffersMixin": {
+        "fillRecipes": "Lnet/minecraft/class_1646;method_7237()V",
+        "reinitializeBrain": "Lnet/minecraft/class_1646;method_19179(Lnet/minecraft/class_3218;)V"
+      }
+    }
+  }
+}

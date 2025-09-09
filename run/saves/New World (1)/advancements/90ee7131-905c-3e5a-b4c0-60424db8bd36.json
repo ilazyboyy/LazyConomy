@@ -1,0 +1,22 @@
+{
+  "minecraft:recipes/decorations/crafting_table": {
+    "criteria": {
+      "unlock_right_away": "2025-09-09 23:34:14 +0100"
+    },
+    "done": true
+  },
+  "minecraft:adventure/root": {
+    "criteria": {
+      "killed_something": "2025-09-09 23:37:15 +0100"
+    },
+    "done": true
+  },
+  "minecraft:adventure/adventuring_time": {
+    "criteria": {
+      "minecraft:forest": "2025-09-09 23:34:15 +0100",
+      "minecraft:deep_dark": "2025-09-09 23:34:38 +0100"
+    },
+    "done": false
+  },
+  "DataVersion": 3955
+}

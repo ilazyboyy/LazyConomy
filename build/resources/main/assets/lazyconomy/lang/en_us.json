@@ -1,0 +1,16 @@
+{
+  "item.lazyconomy.ancient_coin": "Ancient Coin",
+  "item.lazyconomy.shop_license": "Shop License",
+  "item.lazyconomy.banker_spawn_egg": "Banker Spawn Egg",
+  "entity.minecraft.villager.lazyconomy.banker": "Banker",
+  "entity.lazyconomy.banker_villager": "Banker",
+  "entity.lazyconomy.deep_dark_trader": "Deep Dark Trader",
+  "block.lazyconomy.banker_workstation": "Banker's Workstation",
+  "block.lazyconomy.shop_chest": "Shop Chest",
+  "itemgroup.lazyconomy": "LazyConomy",
+  "container.lazyconomy.shop_chest": "Shop Chest",
+  "container.lazyconomy.shop_chest.owned": "%s's Shop",
+  "message.lazyconomy.shop_chest.claimed": "You have claimed this shop chest!",
+  "message.lazyconomy.shop_chest.not_owner": "You can only break your own shop chest!",
+  "message.lazyconomy.shop_chest.cannot_buy_own": "You cannot buy from your own shop!"
+}

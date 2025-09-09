@@ -1,0 +1,23 @@
+{
+  "variants": {
+    "facing=north,has_book=false,powered=false": { "model": "lazyconomy:block/banker_workstation" },
+    "facing=south,has_book=false,powered=false": { "model": "lazyconomy:block/banker_workstation", "y": 180 },
+    "facing=east,has_book=false,powered=false": { "model": "lazyconomy:block/banker_workstation", "y": 90 },
+    "facing=west,has_book=false,powered=false": { "model": "lazyconomy:block/banker_workstation", "y": 270 },
+    
+    "facing=north,has_book=true,powered=false": { "model": "lazyconomy:block/banker_workstation_book" },
+    "facing=south,has_book=true,powered=false": { "model": "lazyconomy:block/banker_workstation_book", "y": 180 },
+    "facing=east,has_book=true,powered=false": { "model": "lazyconomy:block/banker_workstation_book", "y": 90 },
+    "facing=west,has_book=true,powered=false": { "model": "lazyconomy:block/banker_workstation_book", "y": 270 },
+    
+    "facing=north,has_book=false,powered=true": { "model": "lazyconomy:block/banker_workstation" },
+    "facing=south,has_book=false,powered=true": { "model": "lazyconomy:block/banker_workstation", "y": 180 },
+    "facing=east,has_book=false,powered=true": { "model": "lazyconomy:block/banker_workstation", "y": 90 },
+    "facing=west,has_book=false,powered=true": { "model": "lazyconomy:block/banker_workstation", "y": 270 },
+    
+    "facing=north,has_book=true,powered=true": { "model": "lazyconomy:block/banker_workstation_book" },
+    "facing=south,has_book=true,powered=true": { "model": "lazyconomy:block/banker_workstation_book", "y": 180 },
+    "facing=east,has_book=true,powered=true": { "model": "lazyconomy:block/banker_workstation_book", "y": 90 },
+    "facing=west,has_book=true,powered=true": { "model": "lazyconomy:block/banker_workstation_book", "y": 270 }
+  }
+}
